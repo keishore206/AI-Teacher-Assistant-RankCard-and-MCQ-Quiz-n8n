@@ -1,0 +1,748 @@
+{
+  "name": "Student Rankcard generator",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1thYZo5dkLnyEcpgF8uZy0gvalpg8CZmx8yC1C_wtM3w",
+          "mode": "list",
+          "cachedResultName": "Rank card",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1thYZo5dkLnyEcpgF8uZy0gvalpg8CZmx8yC1C_wtM3w/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1thYZo5dkLnyEcpgF8uZy0gvalpg8CZmx8yC1C_wtM3w/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        592,
+        -96
+      ],
+      "id": "b5a26e3e-f24a-4970-822a-8d49c4674432",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleApi": {
+          "id": "8DReVIkPVe63C6pj",
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Filter').item.json.Email }}",
+        "subject": "=Rank Card - {{ $('Filter').item.json['Student Name'] }} ({{ $('Filter').item.json.Term }})",
+        "emailType": "text",
+        "message": "=Dear {{ $('Filter').item.json['Student Name'] }}, please find your Term 1 rank card attached.",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        -96
+      ],
+      "id": "07f329c0-534e-4ec3-bda0-e15f1b681533",
+      "name": "Send a message",
+      "webhookId": "bbf07db7-1fac-4ddc-a847-d2394521ae99",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xJbdYUH6OfMG60e7",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3ce668ae-3f83-4ec0-a396-a8e52a23d57b",
+              "leftValue": "={{ $json.Email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        800,
+        -96
+      ],
+      "id": "a462f18f-5f4d-4ddf-8bcc-fc797439393c",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "https://docs.google.com/document/d/1vNBUZFSlQaOUkx4sId5UyO4hs1HRkZDLWCesk2E0xgA/edit?tab=t.0",
+          "mode": "url"
+        },
+        "name": "=Rank Card - {{ $json['Roll No.'] }} - {{ $json['Student Name'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1008,
+        -96
+      ],
+      "id": "66d6b2af-c54a-4cf1-8513-9555a7bd29a4",
+      "name": "Copy file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "eFzczrek1Q8tjTww",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "{{Student_Name}}",
+              "replaceText": "={{ $('Filter').item.json['Student Name'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Roll_No}}",
+              "replaceText": "={{ String($('Filter').item.json['Roll No.']) }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Class_Section}}",
+              "replaceText": "={{ $('Filter').item.json['Class / Section'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{DOB}}",
+              "replaceText": "={{ $('Filter').item.json['Date of Birth'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Term}}",
+              "replaceText": "={{ $('Filter').item.json['Term'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Total}}",
+              "replaceText": "={{ String($('Filter').item.json['Total Marks (600)']) }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Percentage}}",
+              "replaceText": "={{ ($('Filter').item.json['Percentage (%)'] * 100).toFixed(2) }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Overall_Grade}}",
+              "replaceText": "={{ $('Filter').item.json['Overall Grade'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Days_Att}}",
+              "replaceText": "={{ String($('Filter').item.json['Days Attended']) }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Total_Days}}",
+              "replaceText": "={{ String($('Filter').item.json['Total Working Days']) }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Result}}",
+              "replaceText": "={{ $('Filter').item.json['Result'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{School_Name}}",
+              "replaceText": "={{ $('Filter').item.json['School Name'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Total_Grade}}",
+              "replaceText": "={{ $('Filter').item.json['Overall Grade'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Eng_M}}",
+              "replaceText": "={{ String($('Filter').item.json['English (100)']) }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Eng_G}}",
+              "replaceText": "={{ $('Filter').item.json['English Grade'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Eng_R}}",
+              "replaceText": "={{ $('Filter').item.json['English Remarks'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Math_M}}",
+              "replaceText": "={{ String($('Filter').item.json['Mathematics (100)']) }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Math_G}}",
+              "replaceText": "={{ $('Filter').item.json['Mathematics Grade'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Math_R}}",
+              "replaceText": "={{ $('Filter').item.json['Mathematics Remarks'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Sci_M}}",
+              "replaceText": "={{ String($('Filter').item.json['Science (100)']) }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Sci_G}}",
+              "replaceText": "={{ $('Filter').item.json['Science Grade'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Sci_R}}",
+              "replaceText": "={{ $('Filter').item.json['Science Remarks'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Soc_M}}",
+              "replaceText": "={{ String($('Filter').item.json['Social Studies (100)']) }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Soc_G}}",
+              "replaceText": "={{ $('Filter').item.json['Social Studies Grade'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{Soc_R}}",
+              "replaceText": "={{ $('Filter').item.json['Social Studies Remarks'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{CS_M}}",
+              "replaceText": "={{ String($('Filter').item.json['Computer Science (100)']) }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{CS_G}}",
+              "replaceText": "={{ $('Filter').item.json['Computer Science Grade'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{CS_R}}",
+              "replaceText": "={{ $('Filter').item.json['Computer Science Remarks'] }}",
+              "matchCase": "={{ false }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{SL_M}}",
+              "replaceText": "={{ String($('Filter').item.json['Second Language (100)']) }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{SL_G}}",
+              "replaceText": "={{ $('Filter').item.json['Second Language Grade'] }}",
+              "matchCase": "={{ false }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{SL_R}}",
+              "replaceText": "={{ $('Filter').item.json['Second Language Remarks'] }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        -96
+      ],
+      "id": "bf8a0dbe-c419-4e58-bcd6-d6a9bf9d47c5",
+      "name": "Update a document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "wVyTkt3jkJDY9nHA",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Copy file').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "application/pdf"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1392,
+        -96
+      ],
+      "id": "e3222ee0-faae-43bd-8be7-1f820adab851",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "eFzczrek1Q8tjTww",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nMy name is Gandhi Sir's AI Agent. How can I assist you today?",
+        "options": {
+          "allowedOrigins": "*",
+          "responseMode": "responseNodes"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        80,
+        -48
+      ],
+      "id": "a5ef4f2f-ede2-40a1-83c2-fedb3229a904",
+      "name": "When chat message received",
+      "webhookId": "918fbaa2-4f17-4dfa-ad5e-1e251737a686"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c6aefd23-bc3b-4f45-aaaa-21b329ac5e6d",
+              "leftValue": "={{ ($json.chatInput || '').trim().toLowerCase() }}",
+              "rightValue": "rank card",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        320,
+        -48
+      ],
+      "id": "b16d3e65-0873-40a3-9150-fb80bcd37ce2",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a helpful as You are an expert teacher assistant. Generate 10 multiple-choice questions (4 options each) based on the user's topic or paragraph. Extract the teacher's e-mail address from the message (if none is given, use keishore006@gmail.com).instant"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        560,
+        128
+      ],
+      "id": "b6909e80-cfe7-4541-a7c1-5a5189255ac1",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        448,
+        336
+      ],
+      "id": "04b2bc62-a9e6-4552-a604-13b840257992",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "uXNTEhrR0uVy3BsX",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"title\": \"Photosynthesis Quiz\",\n  \"teacher_email\": \"teacher@gmail.com\",\n  \"questions\": [\n    {\n      \"question\": \"Which pigment absorbs sunlight?\",\n      \"options\": [\"Chlorophyll\", \"Melanin\", \"Hemoglobin\", \"Keratin\"],\n      \"correct_index\": 0\n    }\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        736,
+        336
+      ],
+      "id": "246b1633-1c86-43c0-933d-dd93f5e60447",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://forms.googleapis.com/v1/forms",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"info\": {\n    \"title\": \"{{ $json.output.title }}\",\n    \"documentTitle\": \"{{ $json.output.title }}\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        928,
+        128
+      ],
+      "id": "9bcd7a39-5a62-4480-b9b7-5b24772355b6",
+      "name": "HTTP Request",
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "5cj39GYzjzbwySHc",
+          "name": "Google account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const aiData = $('AI Agent').first().json.output;\nconst requests = [\n  {\n    updateSettings: {\n      settings: { quizSettings: { isQuiz: true } },\n      updateMask: \"quizSettings.isQuiz\"\n    }\n  }\n];\n\naiData.questions.forEach((q, idx) => {\n  requests.push({\n    createItem: {\n      item: {\n        title: q.question,\n        questionItem: {\n          question: {\n            required: true,\n            grading: {\n              pointValue: 1,\n              correctAnswers: {\n                answers: [{ value: q.options[q.correct_index] }]\n              }\n            },\n            choiceQuestion: {\n              type: \"RADIO\",\n              options: q.options.map(opt => ({ value: opt })),\n              shuffle: false\n            }\n          }\n        }\n      },\n      location: { index: idx }\n    }\n  });\n});\n\nreturn [{ json: { requests } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1152,
+        128
+      ],
+      "id": "aa4b9f2f-8e6d-4fd8-a3cb-b734c3ed33ae",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://forms.googleapis.com/v1/forms/{{ $('HTTP Request').item.json.formId }}:batchUpdate",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1376,
+        128
+      ],
+      "id": "135ee8fd-e43c-4008-b3e1-e8f566044b9c",
+      "name": "HTTP Request1",
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "5cj39GYzjzbwySHc",
+          "name": "Google account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('AI Agent').item.json.output.teacher_email }}",
+        "subject": "=MCQ Quiz Ready: {{ $('AI Agent').item.json.output.title }}",
+        "message": "=Hello,\n\nYour 10-question MCQ quiz has been generated.\n\nPublic Student Link:\n{{ $('HTTP Request').item.json.responderUri }}\n\nEdit / View Responses Link:\nhttps://docs.google.com/forms/d/{{ $('HTTP Request').item.json.formId }}/edit",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1600,
+        128
+      ],
+      "id": "b9673915-0a79-4ade-a50d-5cfc18c580f2",
+      "name": "Send a message1",
+      "webhookId": "e810ccbd-d895-4806-9e4d-c285d2b47024",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xJbdYUH6OfMG60e7",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"text\": \"Rank cards have been generated and emailed to all eligible students!\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1792,
+        -96
+      ],
+      "id": "df751553-1470-4234-a79e-518cff0dfeea",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"text\": \"10-Question MCQ Quiz is ready and emailed! Public Student Link: {{ $('HTTP Request').item.json.responderUri }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1824,
+        128
+      ],
+      "id": "e85475ab-d8f1-4987-a2fc-fa2c47136d1f",
+      "name": "Respond to Webhook1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Copy file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copy file": {
+      "main": [
+        [
+          {
+            "node": "Update a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a document": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ea46ef7c-b26a-4901-86e4-ef14ed7372c9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "230d324e3a54465cff8c45489558e9bbd33151eaf5370932c481f77d719c25ab"
+  },
+  "nodeGroups": [],
+  "id": "MaSQqz2JHOi6RSaH",
+  "tags": []
+}
